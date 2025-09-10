@@ -1,0 +1,6 @@
+jupyter
+ipykernel
+transformers
+datasets
+accelerate
+huggingface_hub

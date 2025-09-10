@@ -1,0 +1,35 @@
+version: "3.9"
+
+volumes:
+  pip-cache:
+
+services:
+  ml:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE_GPU:-pytorch/pytorch:2.4.0-cuda12.1-cudnn9-runtime}
+    image: ${COMPOSE_PROJECT_NAME:-pre-training-meetup}-ml-gpu
+    working_dir: /workspace
+    # VS Code から使う Jupyter Server を自動起動
+    command:
+      - bash
+      - -lc
+      - jupyter server --ip=0.0.0.0 --no-browser --ServerApp.token='' --port=8888 --allow-root
+    volumes:
+      - ./:/workspace
+      - pip-cache:/root/.cache/pip
+    ports:
+      - "8888:8888"  # Jupyter Server for VS Code
+    stdin_open: true
+    tty: true
+    environment:
+      - TZ=Asia/Tokyo
+    # LinuxでホストのUID/GIDを使いたい場合は有効化
+    # user: "${UID:-1000}:${GID:-1000}"
+    # GPUを要求
+    gpus: all
+    # TensorBoardをホストから見たい場合は有効化
+    # ports:
+    #   - "6006:6006"
